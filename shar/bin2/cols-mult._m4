@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+set -ue
+
+# --------------------------------------------------------------------
+# Synopsis: A filter: STDIN text converted to multi column pdf, using tex
+#   pdf content sent to STDOUT
+# --------------------------------------------------------------------
+# Usage: $ourname [-c COLS] < TEXTIN > PDFOUT
+# --------------------------------------------------------------------
+# Options:
+# Examples:
+# Files:
+#   external tools invoked, config files
+# Environment:
+#   external env var dependencies
+# Description:
+# Logs:
+# Error codes:
+# Globals:
+# Inputs: 
+# Outputs: 
+# --------------------------------------------------------------------
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/tex/shar/bin2/RCS/cols-mult._m4,v $
+# $Date: 2011/05/26 15:57:53 $ GMT    $Revision: 1.4 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2011 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+_29R_DIRDEF
+
+#--
+
+help()
+{
+cat <<__HELP_EOF
+
+NAME: ${ourname}
+  one-line description here
+
+SYNOPSIS:
+  syntax; parameters
+
+DESCRIPTION
+  optional, additional detail
+
+OPTIONS
+  explanation of switches
+
+EXAMPLES
+  Ex
+    $ourname [your example here ...]
+
+FILES
+  external file dependencies
+
+ENVIRONMENT
+  external env var dependencies
+
+__HELP_EOF
+
+}
+
+_29R_BASHCOMN
+
+case ${1:-} in
+  --help)
+    shift
+    help "$@"
+    exit
+  ;;
+esac
+
+# ==================================================
+# Process optional parameters.
+# ==================================================
+
+opt_true=1 OPTIND=1
+  # OPTIND=1 only needed for 2nd and subsequent getopt invocations
+  # since shell's start up sets it to 1
+
+while getopts :c: opt_char
+do
+   # Check for errors.
+   # echo "opt_char:[$opt_char] OPTARG:[${OPTARG:-}] OPTIND:[$OPTIND]"
+   #  $OPTIND is index of next arg to be processed (Ex: 1 == 1st arg)
+   case $opt_char in
+     \?) >&2 echo $ourname: unsupported option \(-$OPTARG\)
+         # echo;help
+         exit 3;
+     ;;
+     :) >&2 echo $ourname: missing argument for option \(-$OPTARG\)
+         # Unfortunately this only works if the switch is last arg 
+         # on command line.
+         # echo;help
+         exit 3;
+     ;;
+   esac
+
+   case ${OPTARG:-} in
+     -*)
+       echo $ourname: [$OPTARG] not supported as arg to [-$opt_char]
+       echo \ \ since it begins with -.
+       # echo;help
+       exit 3
+     ;;
+   esac
+
+   # save info in an "OPT_*" env var.
+   eval OPT_${opt_char}="\"\${OPTARG:-$opt_true}\""
+done
+
+shift $(( $OPTIND -1 ))
+unset opt_true opt_char
+
+_email_on_unexpected_exit=${_email_on_unexpected_exit:-yes}
+_email_if_dying_on_trapped_sig=${_email_if_dying_on_trapped_sig:-no}
+# _email_if_errlog_exists=yes # for Example "errlog foo" => e-mail
+
+# =========================================================
+# log creation and purging
+# =========================================================
+#log=$(mk_log_rotating -p 60 -d 1)
+  # rotation: 60 periods of 1 day; log name prefix: {0..59}
+#log=$(mk_log_expire_named -e 30)
+  # logname contains a time to live string; -e 30 => expire after 30 days
+
+# --------------------------------------------------------------------
+#
+#   read rcfile ( for env var defs );
+#   local rcfile for local setting, else look for site setting
+#
+#   to see what dirs $_29eloc and $_29team are for:
+#     awk '/## shared script rc files/, /^#-/' $_m/etc/dirdefs
+#
+# --------------------------------------------------------------------
+for dir in $_29eloc $_29team
+do
+  rcfile=$dir/${ourname}rc
+    # env vars impacted by rcfile:
+    #   imp!! LIST_VARS_CHANGED_HERE
+  if test -s "$rcfile"
+  then
+    source "$rcfile"
+    break #prefer local file
+  fi
+done
+unset rcfile dir
+#--
+
+# ####################################################################
+# Main procedure.
+#   script start
+# ####################################################################
+
+# main
+{
+
+# Ex
+#   (echo '\begin{center}';sed -e 's~%~\\%~' -e 's~\$~\\$~g' -e 's/^L/\\vspace{3.2mm}/' ~/db/signs;echo '\end{center}')| $_c/cols-mult -c 6  > foo.pdf
+
+columns=${OPT_c:-4}
+
+src=$_29lib/cols-mult.tex
+src_bn=$(basename "$src" .tex)
+
+_mktmpfiles
+
+## save STDIN in temp file
+cat > $tmpf0
+
+## compile dvi file in tempdir
+TMPD=$(mktemp -d /tmp/$ourname.XXXXXXXX)
+
+sed \
+  -e "s:TEXT-PATHNAME:$tmpf0:" \
+  -e "s:N_COLUMNS_:$columns:" \
+  < $src > $TMPD/$src_bn.tex
+
+cd $TMPD
+
+latexlog=$tmpf2
+if ! latex $src_bn.tex $src_bn.dvi  &>$latexlog </dev/null
+then
+  cat $latexlog >&2
+  exit 1
+fi
+
+pdf_tmp=$tmpf1
+$_29c/dvipdf.batch $src_bn.dvi $pdf_tmp
+
+cat $pdf_tmp
+  # we're a filter, so PDF is sent to STDOUT
+
+#main end
+}

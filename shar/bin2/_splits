@@ -1,0 +1,65 @@
+#!/usr/bin/env perl
+# TBD: use strict;
+
+# --------------------------------------------------------------------
+# Synopsis: Write STDIN to various temp files in CWD. switch to a new
+# output file (string-incrementing the filename), w/a new filename suffix
+# after each line in STDIN like
+#  #_file_split suffix: NEWSUFFIXHERE
+# --------------------------------------------------------------------
+# Description:
+#   Breaking a file into subfiles, each with differing extensions
+#   positions you to iterate over the subfiles using filters specific
+#   to the extensions.  
+# --------------------------------------------------------------------
+# Status: hardly used, could use work
+#   TBD: should or does suffix revert to default automatically?
+# --------------------------------------------------------------------
+# Rating: tone: one-off tool used: often stable: y TBDs: y 
+# --------------------------------------------------------------------
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/tex/shar/bin2/RCS/_splits,v $
+# $Date: 2011/05/26 15:16:11 $ GMT    $Revision: 1.3 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2009, 2010, 2011 Tom Rodman <Rodman.T.S@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# --------------------------------------------------------------------
+
+our $dlim= "aaaaaaaa";
+
+our $suf="default";
+
+sub newfile
+{
+  close MYFILE if defined MYFILE;
+  $dlim++;
+  
+  open(MYFILE,">$dlim.$suf");
+}
+
+newfile;
+while(<>)
+{
+  if (m{^#_file_split suffix: (\w+)})
+  {
+    $suf = $1;
+    newfile;
+    next;
+  }
+  print MYFILE;
+}

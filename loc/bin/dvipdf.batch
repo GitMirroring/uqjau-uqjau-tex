@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -eu
+
+# -------------------------------------------------------------------- 
+# Synopsis: Takes at least 1 arg, the dvi file pathname; converts
+#   to pdf file with same name before extension.  Only advantage
+#   over dvipdf: it supports the dvips -O switch through the env var
+#   $offset.
+# -------------------------------------------------------------------- 
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/tex-2011.05.27/loc/bin/RCS/dvipdf.batch._m4,v $
+# $Date: 2012/01/18 01:51:02 $ GMT    $Revision: 1.7 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2006, 2010, 2011, 2012 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# -- Software License --
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+dvifile=$1
+pdf=${2:-$filewithoutextension.pdf}
+
+filewithoutextension=${dvifile%%.*}
+
+exec dvips -O ${offset:-0in,0in} -q -f "$dvifile"|
+  gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite \
+    -sOutputFile="$pdf" -c .setpdfwrite -

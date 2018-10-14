@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+# Synopsis: example code for creating a range of tex font sizes, up to 
+#   very very large size.
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/tex-2011.05.27/loc/bin/RCS/mkfonts01.batch._m4,v $
+# $Date: 2012/01/29 23:38:21 $ GMT    $Revision: 1.3 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2011 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# -- Software License --
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+# example/template:
+#   \newcommand{\headlinefont}{%
+#   \fontfamily{bch}\bfseries
+#   \fontsize{22pt}{22pt}\selectfont}
+# 
+#   -- from: http://www.ntg.nl/maps/22/13.pdf
+#   --       ( Siep Kroonenberg )
+
+# \renewcommand{\tiny}{\fontsize{12}{14}\selectfont}
+# ...
+# \newcommand..
+
+SCALE=1.1
+X=12 Y=14
+for i in $(seq 50)
+do
+  X=$(echo "scale=2; $SCALE * $X"|bc -l) 
+  Y=$(echo "scale=2; $SCALE * $Y"|bc -l) 
+
+  #x=$(echo $X|awk '{printf "%d\n",$0 +.5}')
+
+  x=$(echo $X| awk '{ print int ($1 * 10 + .5); }' |tr '0-9' 'oa-z')
+    # apparently numbers nor "_" are allowed in latex font names!
+  
+  sed -e 's~^..~~' <<__eohd
+  \newcommand{\fontPS$x}{%
+  \fontfamily{phv}\bfseries
+  \fontsize{$X}{$Y}\selectfont}
+
+__eohd
+done

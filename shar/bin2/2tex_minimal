@@ -1,0 +1,52 @@
+#!/usr/bin/env perl
+
+# ==================================================================== 
+# Synopsis:  Minimal "replace only" plain text to tex filter.  Adds no
+# little or no latex framwork.
+# ==================================================================== 
+# Usage: ourname [-u]
+# -u ==> wrap urls in \url{your-url-here}
+# ==================================================================== 
+
+# ====================================================================
+# Copyright (c) 2013 Tom Rodman <Rodman.T.S@gmail.com>
+# --------------------------------------------------------------------
+
+# == Software License ==
+# This file is part of uqjau.
+#
+# uqjau is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# uqjau is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with uqjau.  If not, see <http://www.gnu.org/licenses/>.
+# ---
+
+
+use strict;
+use warnings;
+
+our $want_url_funct=0;
+
+if ( defined($ARGV[0]) && $ARGV[0] eq "-u" )
+{
+  $want_url_funct = 1;
+  shift @ARGV;
+}
+
+while(<>)
+{
+  s~\$~\Q\$\E~g;
+  s~&~\Q\&\E~g;
+
+  if ($want_url_funct)
+  { s~((ftp|https|http)://\S+)~\\url{$1}~g; }
+  print;
+}
